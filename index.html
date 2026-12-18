@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Personal Finance Dashboard — Pink Edition</title>
+<title>Personal Finance Dashboard</title>
 <style>
 :root{--blue:#3478df;--navy:#14548d;--pale:#eaf2ff;--green:#d9f8e9;--red:#ffe1e1;--ink:#203047;--muted:#718096;--line:#dce4ee;--bg:#f3f6fb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
@@ -540,6 +540,261 @@ body[data-theme="light"] .bank-chip{background:#f0f7e9;border-color:#d6e8c8;colo
 </style>
 
 
+<style id="mobile-navbar-layout-fix">
+/* Mobile navigation: compact two-column floating menu instead of five full-width rows. */
+@media (max-width: 760px) {
+  .app-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: calc(100% - 28px) !important;
+    max-width: 520px !important;
+    margin: 12px auto 18px !important;
+    padding: 9px !important;
+    gap: 7px !important;
+    border-radius: 22px !important;
+    flex-wrap: initial !important;
+    position: sticky !important;
+    top: 8px !important;
+    overflow: visible !important;
+  }
+  .app-nav .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 10px 7px !important;
+    border-radius: 999px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.25 !important;
+    font-size: 12px !important;
+    flex: initial !important;
+    gap: 6px !important;
+  }
+  .app-nav .nav-item span {
+    flex: 0 0 auto;
+  }
+  .app-nav .nav-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc(50% - 4px) !important;
+    justify-self: center;
+  }
+}
+@media (max-width: 380px) {
+  .app-nav {
+    width: calc(100% - 20px) !important;
+    gap: 6px !important;
+    padding: 7px !important;
+  }
+  .app-nav .nav-item {
+    min-height: 42px !important;
+    font-size: 11px !important;
+    padding: 8px 5px !important;
+  }
+}
+</style>
+
+
+<style id="personal-finance-v6-horizontal-swipe-navbar">
+/* Personal Finance V6: retain its own identity and colors; use Hana-style horizontal swipe behavior. */
+@media (max-width: 760px) {
+  .app-nav {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: calc(100% - 28px) !important;
+    max-width: 680px !important;
+    min-width: 0 !important;
+    margin: 12px auto 18px !important;
+    padding: 8px !important;
+    gap: 7px !important;
+    border-radius: 26px !important;
+    position: sticky !important;
+    top: 8px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    scroll-behavior: smooth !important;
+    z-index: 50 !important;
+  }
+  .app-nav::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .app-nav .nav-item {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    min-height: 44px !important;
+    padding: 11px 15px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    line-height: 1 !important;
+    font-size: 12px !important;
+    gap: 7px !important;
+  }
+  .app-nav .nav-item span {
+    flex: 0 0 auto !important;
+  }
+  .analytics-grid { grid-template-columns: 1fr; }
+  #accountPage .welcome-cloud-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .app-nav {
+    width: calc(100% - 20px) !important;
+    gap: 5px !important;
+    padding: 7px !important;
+  }
+  .app-nav .nav-item {
+    min-height: 42px !important;
+    padding: 10px 12px !important;
+    font-size: 11px !important;
+  }
+}
+</style>
+
+
+<style id="cloud-management-three-panel-layout">
+#cloudPanel{
+ padding:0!important;margin:0 0 18px!important;border:0!important;background:transparent!important;
+ box-shadow:none!important;
+}
+.cloud-management-grid{
+ display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);
+ gap:14px;align-items:stretch;
+}
+.cloud-management-card{
+ min-width:0;padding:20px 22px;border:1px solid var(--line);
+ border-radius:18px;background:linear-gradient(145deg,rgba(20,48,50,.96),rgba(13,35,38,.98));
+ box-shadow:0 7px 22px rgba(0,0,0,.12);
+}
+.cloud-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.cloud-card-head h3{margin:0;font-size:15px;color:var(--ink)}
+.cloud-management-card>.muted{font-size:12px;line-height:1.55;margin:0 0 14px}
+.cloud-management-card .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.cloud-management-card .field{min-width:0}
+.cloud-management-card .field label{font-size:11px;margin-bottom:5px}
+.cloud-management-card input{width:100%;min-width:0;box-sizing:border-box}
+.cloud-management-card .form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cloud-management-card .form-actions button{font-size:12px;padding:10px 13px}
+.cloud-feedback{display:block;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(163,230,53,.055);font-size:11px;line-height:1.5}
+.cloud-auth-note{margin:12px 0 0;padding:10px 12px;font-size:11px;line-height:1.55}
+.cloud-sync-card{grid-column:1/-1}
+.cloud-status-summary{display:flex;align-items:center;gap:14px;padding:15px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(163,230,53,.045)}
+.cloud-status-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:rgba(163,230,53,.12);color:#a3e635;font-size:25px}
+.cloud-status-summary strong{font-size:13px;color:var(--ink)}
+.cloud-status-summary p{margin:4px 0 0;font-size:12px;line-height:1.5}
+.cloud-sync-actions{margin-top:14px!important}
+.cloud-sync-note{font-size:11px!important;line-height:1.55!important;margin:12px 0 0!important}
+.cloud-user-pill{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+ .cloud-management-grid{grid-template-columns:1fr;gap:11px}
+ .cloud-sync-card{grid-column:auto}
+ .cloud-management-card{padding:15px 14px;border-radius:15px}
+ .cloud-card-head{align-items:flex-start}
+ .cloud-management-card .form-grid{grid-template-columns:1fr}
+ .cloud-management-card .form-actions button{flex:1 1 auto}
+ .cloud-user-pill{max-width:58%}
+}
+</style>
+
+
+<style id="cloud-page-width-adjustment">
+/* Keep the welcome panel above the three full-width cloud management cards. */
+#accountPage .welcome-cloud-grid{
+ display:block!important;
+ grid-template-columns:none!important;
+}
+#accountPage #welcomePanel{
+ width:100%;
+ box-sizing:border-box;
+ margin:0 0 14px!important;
+}
+#accountPage #cloudPanel{width:100%;box-sizing:border-box}
+</style>
+
+
+<style id="cloud-management-light-mode-readability">
+/* In light mode, cloud cards switch to light surfaces so every heading and label has strong contrast. */
+body[data-theme="light"] #cloudPanel .cloud-management-card{
+  background:linear-gradient(145deg,#ffffff,#f8fbf9)!important;
+  border:1px solid #d8e7df!important;
+  box-shadow:0 7px 22px rgba(25,65,48,.07)!important;
+  color:#203047!important;
+}
+body[data-theme="light"] #cloudPanel .cloud-card-head h3,
+body[data-theme="light"] #cloudPanel .cloud-status-summary strong{
+  color:#173d32!important;
+}
+body[data-theme="light"] #cloudPanel .cloud-management-card>.muted,
+body[data-theme="light"] #cloudPanel .cloud-status-summary p,
+body[data-theme="light"] #cloudPanel .cloud-sync-note{
+  color:#536b63!important;
+}
+body[data-theme="light"] #cloudPanel .field label{
+  color:#344f45!important;
+  font-weight:650!important;
+}
+body[data-theme="light"] #cloudPanel input{
+  background:#ffffff!important;
+  color:#203047!important;
+  border:1px solid #cbdcd3!important;
+}
+body[data-theme="light"] #cloudPanel input::placeholder{
+  color:#81928b!important;
+  opacity:1!important;
+}
+body[data-theme="light"] #cloudPanel .cloud-feedback{
+  background:#edf7ef!important;
+  color:#365b43!important;
+  border:1px solid #d5e9d9!important;
+}
+body[data-theme="light"] #cloudPanel .cloud-auth-note{
+  background:#f2f7ef!important;
+  color:#496044!important;
+  border:1px solid #dce9d5!important;
+}
+body[data-theme="light"] #cloudPanel .cloud-status-summary{
+  background:#f0f8f1!important;
+  border:1px solid #d4e8d7!important;
+}
+body[data-theme="light"] #cloudPanel .cloud-status-icon{
+  background:#e1f3e5!important;
+  color:#23804c!important;
+}
+body[data-theme="light"] #cloudPanel .pill{
+  background:#e7f4e9!important;
+  color:#24633b!important;
+  border:1px solid #cce5d1!important;
+}
+body[data-theme="light"] #cloudPanel button.secondary{
+  background:#edf3ef!important;
+  color:#294b3b!important;
+  border:1px solid #d2e0d7!important;
+}
+body[data-theme="light"] #cloudPanel button.secondary:hover{
+  background:#e1eee5!important;
+  color:#173d32!important;
+}
+body[data-theme="light"] #cloudPanel button:not(.secondary){
+  color:#17320f!important;
+}
+</style>
+
 <style id="midtive-pink-edition">
 /* MIDTIVE PINK EDITION — high-contrast feminine palette */
 :root{
@@ -741,8 +996,6 @@ body[data-theme="light"] .month-table tr:last-child{background:#fce8f1!important
 body[data-theme="light"] .month-table tr:last-child td{color:#87365d!important}
 body[data-theme="light"] .bank-chip button{color:#593449!important}
 </style>
-
-
 <style id="pink-edition-income-green-fix">
 /* Match the original Midtive green for debit/income amounts. */
 .income,
@@ -758,65 +1011,6 @@ body[data-theme="light"] td.income{
  font-weight:700!important;
 }
 </style>
-
-
-<style id="mobile-navbar-layout-fix">
-/* Mobile navigation: compact two-column floating menu instead of five full-width rows. */
-@media (max-width: 760px) {
-  .app-nav {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    width: calc(100% - 28px) !important;
-    max-width: 520px !important;
-    margin: 12px auto 18px !important;
-    padding: 9px !important;
-    gap: 7px !important;
-    border-radius: 22px !important;
-    flex-wrap: initial !important;
-    position: sticky !important;
-    top: 8px !important;
-    overflow: visible !important;
-  }
-  .app-nav .nav-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 44px !important;
-    padding: 10px 7px !important;
-    border-radius: 999px !important;
-    white-space: normal !important;
-    text-align: center !important;
-    line-height: 1.25 !important;
-    font-size: 12px !important;
-    flex: initial !important;
-    gap: 6px !important;
-  }
-  .app-nav .nav-item span {
-    flex: 0 0 auto;
-  }
-  .app-nav .nav-item:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    width: calc(50% - 4px) !important;
-    justify-self: center;
-  }
-}
-@media (max-width: 380px) {
-  .app-nav {
-    width: calc(100% - 20px) !important;
-    gap: 6px !important;
-    padding: 7px !important;
-  }
-  .app-nav .nav-item {
-    min-height: 42px !important;
-    font-size: 11px !important;
-    padding: 8px 5px !important;
-  }
-}
-</style>
-
-
 <style id="personal-finance-v6-pink-horizontal-swipe-navbar">
 /* Pink Edition: Hana-style horizontal swipe behavior, retaining the Pink palette. */
 @media (max-width: 760px) {
@@ -882,7 +1076,26 @@ body[data-theme="light"] td.income{
   }
 }
 </style>
-
+<style id="pink-cloud-theme-overrides">
+.cloud-management-card{border-color:rgba(255,190,215,.18)!important;background:linear-gradient(145deg,rgba(54,32,47,.97),rgba(35,22,32,.99))!important}
+.cloud-card-head h3,.cloud-status-summary strong{color:#fff1f6!important}
+.cloud-management-card>.muted,.cloud-status-summary p{color:#c5adba!important}
+.cloud-management-card .field label{color:#e3cbd6!important}
+.cloud-management-card input{background:#241722!important;color:#fff0f6!important;border-color:rgba(255,190,215,.23)!important}
+.cloud-feedback{background:rgba(244,166,200,.07)!important;color:#d4bac7!important}
+.cloud-auth-note{background:rgba(244,166,200,.08)!important;color:#e8d3de!important;border-color:rgba(255,190,215,.18)!important}
+.cloud-status-summary{background:rgba(244,166,200,.055)!important;border-color:rgba(255,190,215,.16)!important}
+.cloud-status-icon{background:rgba(244,166,200,.14)!important;color:#ffb6d2!important}
+body[data-theme="light"] .cloud-management-card{background:#fff!important;border:1px solid #efd5e1!important;box-shadow:0 5px 18px rgba(106,48,78,.07)!important}
+body[data-theme="light"] .cloud-card-head h3,body[data-theme="light"] .cloud-status-summary strong{color:#43283a!important}
+body[data-theme="light"] .cloud-management-card>.muted,body[data-theme="light"] .cloud-status-summary p{color:#806879!important}
+body[data-theme="light"] .cloud-management-card .field label{color:#65485a!important}
+body[data-theme="light"] .cloud-management-card input{background:#fff!important;color:#43283a!important;border:1px solid #e6cbd8!important}
+body[data-theme="light"] .cloud-feedback{background:#fff0f6!important;color:#806879!important}
+body[data-theme="light"] .cloud-auth-note{background:#fff5f8!important;color:#65485a!important;border-color:#efd5e1!important}
+body[data-theme="light"] .cloud-status-summary{background:#fff5f9!important;border-color:#efd5e1!important}
+body[data-theme="light"] .cloud-status-icon{background:#fce8f1!important;color:#a83f70!important}
+</style>
 </head>
 <body>
 <header>
@@ -982,25 +1195,57 @@ body[data-theme="light"] td.income{
  <div class="welcome-footnote"><span class="welcome-dot"></span> Ruang pribadi untuk perjalanan finansialmu</div>
 </section>
 
-<section class="panel" id="cloudPanel" style="margin-bottom:18px;border-color:rgba(163,230,53,.25)">
- <div class="panel-head"><div><h3>Cloud Account & Synchronization</h3><div class="muted">Hubungkan akun pribadi agar data tersedia di semua perangkat.</div></div><span class="pill" id="cloudStatus">Belum terhubung</span></div>
- <div id="cloudSetup">
-  <div class="notice">Masukkan Project URL dan anon/public key dari proyek Supabase. Jangan pernah memasukkan service_role key.</div>
-  <div class="form-grid">
-   <div class="field"><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co" autocomplete="url"></div>
-   <div class="field"><label for="sbKey">Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_... atau anon key" autocomplete="off"></div>
-  </div>
-  <div class="form-actions"><button type="button" id="connectCloudBtn">Hubungkan Cloud</button><button type="button" class="secondary" id="localModeBtn">Gunakan mode lokal</button></div>
+<section class="panel" id="cloudPanel">
+ <div class="cloud-management-grid">
+  <section class="cloud-management-card cloud-config-card">
+   <div class="cloud-card-head">
+    <h3>1. Koneksi Database Supabase</h3>
+    <span class="pill" id="cloudStatus">Belum terhubung</span>
+   </div>
+   <p class="muted">Masukkan URL project dan anon/public key dari Supabase. Kunci ini digunakan di sisi browser; jangan pernah memasukkan service_role key.</p>
+   <div id="cloudSetup">
+    <div class="form-grid">
+     <div class="field"><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co" autocomplete="url"></div>
+     <div class="field"><label for="sbKey">Supabase Anon / Publishable Key</label><input id="sbKey" type="password" placeholder="sb_publishable_... atau anon key" autocomplete="off"></div>
+    </div>
+    <div class="form-actions"><button type="button" id="connectCloudBtn">Simpan Konfigurasi & Hubungkan</button><button type="button" class="secondary" id="localModeBtn">Hapus / Mode Lokal</button></div>
+   </div>
+   <div class="muted cloud-feedback" id="cloudConfigMessage" aria-live="polite">Konfigurasi disimpan secara lokal pada browser ini.</div>
+  </section>
+
+  <section class="cloud-management-card cloud-auth-card">
+   <div class="cloud-card-head">
+    <h3>2. Akun Personal Finance</h3>
+    <span class="pill cloud-user-pill" id="cloudUserLabel">Belum login</span>
+   </div>
+   <div id="cloudAuth">
+    <div class="form-grid">
+     <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="email kamu" autocomplete="username"></div>
+     <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" placeholder="Minimal 8 karakter" autocomplete="current-password"></div>
+    </div>
+    <div class="form-actions"><button type="button" id="signupBtn" class="secondary">Daftar Akun</button><button type="button" id="loginBtn">Masuk</button><button type="button" id="logoutBtn" class="secondary" hidden>Keluar</button></div>
+    <div class="muted cloud-feedback" id="authMessage" aria-live="polite">Masuk menggunakan akun pribadimu untuk mengaktifkan sinkronisasi.</div>
+   </div>
+   <div class="notice cloud-auth-note">Gunakan akun pribadi. Jangan membagikan password atau service_role key kepada siapa pun.</div>
+  </section>
+
+  <section class="cloud-management-card cloud-sync-card">
+   <div class="cloud-card-head">
+    <h3>3. Status & Sinkronisasi Data</h3>
+    <span class="pill" id="cloudSyncBadge">Menunggu koneksi</span>
+   </div>
+   <div class="cloud-status-summary">
+    <div class="cloud-status-icon">☁</div>
+    <div><strong id="cloudStatusTitle">Belum terhubung ke akun cloud</strong><p class="muted" id="syncMessage" aria-live="polite">Data lokal tetap tersedia sampai cloud berhasil dihubungkan.</p></div>
+   </div>
+   <div class="form-actions cloud-sync-actions">
+    <button type="button" id="syncNowBtn">Sinkronkan Sekarang</button>
+    <button type="button" class="secondary" id="pullCloudBtn">Ambil Data dari Cloud</button>
+    <button type="button" class="secondary" id="pushCloudBtn">Kirim Data Lokal ke Cloud</button>
+   </div>
+   <p class="muted cloud-sync-note">Sinkronisasi otomatis dan real-time tetap berjalan setelah login. Pengiriman data lokal hanya ditawarkan jika database cloud masih kosong agar tidak membuat transaksi duplikat.</p>
+  </section>
  </div>
- <div id="cloudAuth" hidden>
-  <div class="form-grid">
-   <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="email kamu" autocomplete="username"></div>
-   <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" placeholder="Minimal 8 karakter" autocomplete="current-password"></div>
-  </div>
-  <div class="form-actions"><button type="button" id="loginBtn">Masuk</button><button type="button" class="secondary" id="signupBtn">Buat Akun</button><button type="button" class="secondary" id="logoutBtn" hidden>Keluar</button></div>
-  <div class="muted" id="authMessage" style="margin-top:10px" aria-live="polite">Masuk menggunakan akun pribadimu untuk mengaktifkan sinkronisasi.</div>
- </div>
- <div class="muted" id="syncMessage" style="margin-top:10px" aria-live="polite">Data lokal tetap tersedia sampai cloud berhasil dihubungkan.</div>
 </section>
 </div>
 </section>
@@ -1078,11 +1323,17 @@ function setDashboardVisible(show){
  document.querySelectorAll('main.container > :not(#cloudPanel)').forEach(el=>{el.hidden=!show;});
 }
 function setCloudUI(mode){
- document.getElementById('cloudSetup').hidden=mode!=='setup';
- document.getElementById('cloudAuth').hidden=mode!=='auth';
+ document.getElementById('cloudSetup').hidden=false;
+ document.getElementById('cloudAuth').hidden=false;
  document.getElementById('logoutBtn').hidden=!cloudUser;
  document.getElementById('loginBtn').hidden=!!cloudUser;
  document.getElementById('signupBtn').hidden=!!cloudUser;
+ const userLabel=document.getElementById('cloudUserLabel');
+ const statusTitle=document.getElementById('cloudStatusTitle');
+ const syncBadge=document.getElementById('cloudSyncBadge');
+ if(userLabel)userLabel.textContent=cloudUser?.email||'Belum login';
+ if(statusTitle)statusTitle.textContent=cloudUser?'Akun terhubung: '+cloudUser.email:'Belum terhubung ke akun cloud';
+ if(syncBadge)syncBadge.textContent=cloudUser?'Cloud aktif':'Menunggu login';
  setDashboardVisible(mode==='setup'||!!cloudUser);
 }
 function getCloudConfig(){try{return JSON.parse(localStorage.getItem('pf_cloud_config')||'null')}catch(e){return null}}
@@ -1090,7 +1341,9 @@ async function connectCloud(){
  const url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbKey').value.trim();
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){alert('Masukkan Project URL Supabase dan anon/public key yang valid.');return;}
  localStorage.setItem('pf_cloud_config',JSON.stringify({url,key}));
+ const cfgMsg=document.getElementById('cloudConfigMessage');if(cfgMsg)cfgMsg.textContent='Konfigurasi tersimpan. Menghubungkan ke Supabase…';
  await initCloud(url,key);
+ const cfgMsgDone=document.getElementById('cloudConfigMessage');if(cfgMsgDone)cfgMsgDone.textContent='Konfigurasi Supabase tersimpan pada browser ini.';
 }
 async function initCloud(url,key){
  try{
@@ -1350,6 +1603,37 @@ document.getElementById('exportBtn').onclick=()=>{const header=['Tanggal','Aktiv
 document.getElementById('backupBtn').onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'backup-keuangan.json');
 document.getElementById('restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.transactions)||!Array.isArray(obj.banks))throw Error();if(confirm('Pulihkan data dari file? Data saat ini akan diganti.')){data=obj;data.years=data.years||[];save();location.reload();}}catch(err){alert('File cadangan tidak valid.');}e.target.value='';});
 function download(blob,name){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+
+function cloudActionMessage(text){const el=document.getElementById('syncMessage');if(el)el.textContent=text;}
+async function runCloudRefresh(){
+ if(!cloudClient){cloudActionMessage('Hubungkan konfigurasi Supabase terlebih dahulu.');return;}
+ if(!cloudUser){cloudActionMessage('Silakan login terlebih dahulu.');return;}
+ cloudActionMessage('Memeriksa dan mengambil data terbaru dari cloud…');
+ await loadCloudData();
+}
+async function sendLocalDataSafely(){
+ if(!cloudClient||!cloudUser){cloudActionMessage('Hubungkan Supabase dan login terlebih dahulu.');return;}
+ try{
+  const {count,error}=await cloudClient.from('finance_transactions').select('id',{count:'exact',head:true});
+  if(error)throw error;
+  if((count||0)>0){
+   cloudActionMessage('Database cloud sudah berisi data. Pengiriman massal dibatalkan untuk mencegah transaksi duplikat. Gunakan Sinkronkan Sekarang.');
+   return;
+  }
+  if(!data.transactions.length){cloudActionMessage('Tidak ada transaksi lokal untuk dikirim.');return;}
+  if(!confirm('Database cloud masih kosong. Kirim '+data.transactions.length+' transaksi lokal ke cloud?'))return;
+  const payload=data.transactions.map(t=>({user_id:cloudUser.id,date:t.date,activity:t.activity,type:t.type,category:t.category,bank:t.bank,amount:t.amount}));
+  const {error:insertError}=await cloudClient.from('finance_transactions').insert(payload);
+  if(insertError)throw insertError;
+  await syncBanksToCloud();
+  await loadCloudData();
+  cloudActionMessage('Berhasil mengirim data lokal ke cloud.');
+ }catch(err){cloudActionMessage('Gagal mengirim data: '+(err.message||err));}
+}
+document.getElementById('syncNowBtn').onclick=runCloudRefresh;
+document.getElementById('pullCloudBtn').onclick=runCloudRefresh;
+document.getElementById('pushCloudBtn').onclick=sendLocalDataSafely;
+
 document.getElementById('connectCloudBtn').onclick=connectCloud;
 document.getElementById('localModeBtn').onclick=()=>{setCloudUI('setup');cloudStatus('Mode lokal');cloudMsg('Mode lokal aktif. Data hanya tersimpan di browser ini.');};
 document.getElementById('loginBtn').onclick=async()=>{
