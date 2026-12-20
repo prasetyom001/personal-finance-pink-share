@@ -1644,7 +1644,31 @@ function printMonthlyTransactionsPdf(){
  td{padding:8px 7px;border-bottom:1px solid #e5ebe6;vertical-align:top}tr{page-break-inside:avoid}.num{text-align:right;white-space:nowrap;font-weight:bold}
  .foot{margin-top:20px;padding-top:10px;border-top:1px solid #dce5df;color:#718077;font-size:9px;display:flex;justify-content:space-between}
  .actions{margin:0 0 18px;display:flex;gap:8px}.actions button{border:0;border-radius:6px;background:#a3d83e;padding:10px 16px;font-weight:bold;cursor:pointer}
- @page{size:A4 landscape;margin:12mm}@media print{body{margin:0}.actions{display:none}}
+ @page{size:A4 portrait;margin:10mm}
+ @media print{
+   html,body{width:190mm!important;max-width:190mm!important;margin:0!important;padding:0!important}
+   body{font-size:9pt!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   .actions{display:none!important}
+   .head{margin-bottom:10px;padding-bottom:8px}
+   h1{font-size:17pt}
+   .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px;padding:8px}
+   .summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+   .metric{padding:7px}
+   .metric b{font-size:11pt;overflow-wrap:anywhere}
+   table{width:100%!important;table-layout:fixed!important;border-collapse:collapse;font-size:7.5pt!important}
+   th,td{padding:5px 3px!important;overflow-wrap:anywhere;word-break:normal}
+   th:nth-child(1),td:nth-child(1){width:6%}
+   th:nth-child(2),td:nth-child(2){width:13%}
+   th:nth-child(3),td:nth-child(3){width:27%}
+   th:nth-child(4),td:nth-child(4){width:14%}
+   th:nth-child(5),td:nth-child(5){width:13%}
+   th:nth-child(6),td:nth-child(6){width:12%}
+   th:nth-child(7),td:nth-child(7){width:15%}
+   td.num,th:last-child{white-space:normal!important;text-align:right}
+   tr{break-inside:avoid;page-break-inside:avoid}
+   thead{display:table-header-group}
+   .foot{margin-top:10px;padding-top:6px}
+ }
  </style></head><body class="pdf-report">
  <div class="actions"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><button onclick="window.close()">Tutup</button></div>
  <header class="head"><div><h1>Riwayat Transaksi Keuangan</h1><div class="sub">Personal Finance Dashboard · Laporan bulanan</div></div><div class="brand">PERSONAL FINANCE<br>MIDTIVE</div></header>
