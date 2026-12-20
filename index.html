@@ -1096,6 +1096,20 @@ body[data-theme="light"] .cloud-auth-note{background:#fff5f8!important;color:#65
 body[data-theme="light"] .cloud-status-summary{background:#fff5f9!important;border-color:#efd5e1!important}
 body[data-theme="light"] .cloud-status-icon{background:#fce8f1!important;color:#a83f70!important}
 </style>
+
+<style id="monthly-transaction-pdf-button-style">
+#printMonthlyPdfBtn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+#printMonthlyPdfBtn::before{content:"▤";font-size:14px}
+@media(max-width:760px){
+ #transactionsPage .filters{display:flex;flex-wrap:wrap;gap:7px;width:100%}
+ #transactionsPage .filters select{flex:1 1 135px;min-width:0}
+ #printMonthlyPdfBtn{flex:1 1 100%;justify-content:center;min-height:40px}
+}
+@media print{
+ .pdf-report{color:#18251f!important;background:#fff!important}
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -1161,7 +1175,7 @@ body[data-theme="light"] .cloud-status-icon{background:#fce8f1!important;color:#
 
      <section class="panel">
     <div class="panel-head"><div><h3>Riwayat Transaksi</h3><div class="muted" id="transactionCount">0 transaksi</div></div>
-     <div class="filters"><select id="monthFilter"><option value="">Semua bulan</option></select><select id="categoryFilter"><option value="">Semua kategori</option></select></div>
+     <div class="filters"><select id="monthFilter"><option value="">Semua bulan</option></select><select id="categoryFilter"><option value="">Semua kategori</option></select><button type="button" class="small" id="printMonthlyPdfBtn">Cetak PDF</button></div>
     </div>
     <div class="table-wrap"><table><thead><tr><th>No.</th><th>Tanggal</th><th>Aktivitas</th><th>Kategori</th><th>Rekening</th><th>Jenis</th><th class="amount">Nominal</th><th>Aksi</th></tr></thead><tbody id="transactionRows"></tbody></table></div>
    </section>
@@ -1599,6 +1613,51 @@ window.deleteTransaction=async id=>{if(confirm('Hapus transaksi ini?')){try{if(c
 document.getElementById('cancelEdit').onclick=resetForm;
 document.getElementById('yearFilter').addEventListener('change',e=>{if(e.target.value==='custom'){const v=prompt('Masukkan tahun yang ingin ditampilkan (contoh: 2027):');if(v&&/^\d{4}$/.test(v)&&Number(v)>=1900&&Number(v)<=2200){data.years=[...new Set([...(data.years||[]),Number(v)])];save();refreshYearOptions(v);render();}else refreshYearOptions(String(yearNow));}else render();});
 ['monthFilter','categoryFilter'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+
+function printMonthlyTransactionsPdf(){
+ const month=document.getElementById('monthFilter').value;
+ if(!month){alert('Pilih satu bulan pada filter Riwayat Transaksi terlebih dahulu untuk mencetak laporan PDF bulanan.');return;}
+ const year=document.getElementById('yearFilter').value;
+ const category=document.getElementById('categoryFilter').value;
+ const monthName=months[Number(month)-1];
+ let report=data.transactions.filter(t=>t.date.slice(5,7)===month&&inYear(t,year)&&(!category||t.category===category));
+ report=report.slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+ if(!report.length){alert('Tidak ada transaksi pada bulan dan filter yang dipilih.');return;}
+ const income=report.filter(t=>t.type==='income').reduce((sum,t)=>sum+Number(t.amount||0),0);
+ const expense=report.filter(t=>t.type!=='income').reduce((sum,t)=>sum+Number(t.amount||0),0);
+ const period=monthName+' '+(year==='all'?'(Semua Tahun)':year);
+ const categoryLabel=category||'Semua kategori';
+ const safe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const rows=report.map((t,i)=>`<tr><td>${i+1}</td><td>${safe(fmtDate(t.date))}</td><td>${safe(t.activity)}</td><td>${safe(t.category)}</td><td>${safe(t.bank)}</td><td>${t.type==='income'?'Pendapatan':'Pengeluaran'}</td><td class="num ${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'} ${safe(money(t.amount))}</td></tr>`).join('');
+ const win=window.open('','_blank','width=1100,height=800');
+ if(!win){alert('Popup diblokir browser. Izinkan pop-up untuk situs Personal Finance lalu coba lagi.');return;}
+ win.document.open();
+ win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Transaksi ${safe(period)}</title><style>
+ *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#172b24;margin:28px;font-size:12px}
+ .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #b5d94c;padding-bottom:14px;margin-bottom:20px}
+ h1{font-size:22px;margin:0 0 6px;color:#173d32}.sub{color:#61756b;font-size:11px}.brand{font-size:11px;font-weight:bold;color:#4e8d43;text-align:right}
+ .meta{display:flex;gap:24px;margin:0 0 18px;padding:12px 14px;background:#f2f7ed;border:1px solid #dce9d5;border-radius:8px}
+ .meta strong{display:block;margin-bottom:4px;color:#355844}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+ .metric{padding:12px;border:1px solid #dce5df;border-radius:8px}.metric span{display:block;color:#60756a;font-size:10px;margin-bottom:7px}.metric b{font-size:16px}
+ .income{color:#16804c}.expense{color:#c43e58}.net{color:#416b34}
+ table{width:100%;border-collapse:collapse;font-size:10.5px}thead{display:table-header-group}th{background:#e8f2df;color:#294a31;text-align:left;padding:9px 7px;border-bottom:1px solid #cbdcc2}
+ td{padding:8px 7px;border-bottom:1px solid #e5ebe6;vertical-align:top}tr{page-break-inside:avoid}.num{text-align:right;white-space:nowrap;font-weight:bold}
+ .foot{margin-top:20px;padding-top:10px;border-top:1px solid #dce5df;color:#718077;font-size:9px;display:flex;justify-content:space-between}
+ .actions{margin:0 0 18px;display:flex;gap:8px}.actions button{border:0;border-radius:6px;background:#a3d83e;padding:10px 16px;font-weight:bold;cursor:pointer}
+ @page{size:A4 landscape;margin:12mm}@media print{body{margin:0}.actions{display:none}}
+ </style></head><body class="pdf-report">
+ <div class="actions"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><button onclick="window.close()">Tutup</button></div>
+ <header class="head"><div><h1>Riwayat Transaksi Keuangan</h1><div class="sub">Personal Finance Dashboard · Laporan bulanan</div></div><div class="brand">PERSONAL FINANCE<br>MIDTIVE</div></header>
+ <section class="meta"><div><strong>Periode</strong>${safe(period)}</div><div><strong>Filter kategori</strong>${safe(categoryLabel)}</div><div><strong>Jumlah transaksi</strong>${report.length} transaksi</div><div><strong>Tanggal cetak</strong>${safe(new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}</div></section>
+ <section class="summary"><div class="metric"><span>TOTAL PEMASUKAN</span><b class="income">${safe(money(income))}</b></div><div class="metric"><span>TOTAL PENGELUARAN</span><b class="expense">${safe(money(expense))}</b></div><div class="metric"><span>SELISIH BERSIH</span><b class="net">${safe(money(income-expense))}</b></div></section>
+ <table><thead><tr><th>No.</th><th>Tanggal</th><th>Aktivitas / Keterangan</th><th>Kategori</th><th>Rekening</th><th>Jenis</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${rows}</tbody></table>
+ <footer class="foot"><span>Dokumen dibuat dari data transaksi pada Personal Finance Dashboard.</span><span>Halaman laporan · ${safe(period)}</span></footer>
+ <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script>
+ </body></html>`);
+ win.document.close();
+}
+document.getElementById('printMonthlyPdfBtn').addEventListener('click',printMonthlyTransactionsPdf);
+
 document.getElementById('exportBtn').onclick=()=>{const header=['Tanggal','Aktivitas','Jenis','Kategori','Rekening','Nominal'];const lines=[header,...data.transactions.map(t=>[t.date,t.activity,t.type==='income'?'Pendapatan':'Pengeluaran',t.category,t.bank,t.amount])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),'laporan-keuangan.csv');};
 document.getElementById('backupBtn').onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'backup-keuangan.json');
 document.getElementById('restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.transactions)||!Array.isArray(obj.banks))throw Error();if(confirm('Pulihkan data dari file? Data saat ini akan diganti.')){data=obj;data.years=data.years||[];save();location.reload();}}catch(err){alert('File cadangan tidak valid.');}e.target.value='';});
