@@ -1110,6 +1110,16 @@ body[data-theme="light"] .cloud-status-icon{background:#fce8f1!important;color:#
 }
 </style>
 
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#542d43">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Midtive Finance">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
 </head>
 <body>
 <header>
@@ -1669,7 +1679,13 @@ function printMonthlyTransactionsPdf(){
    thead{display:table-header-group}
    .foot{margin-top:10px;padding-top:6px}
  }
- </style></head><body class="pdf-report">
+ </style>
+<!-- Midtive browser favicon -->
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+</head><body class="pdf-report">
  <div class="actions"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><button onclick="window.close()">Tutup</button></div>
  <header class="head"><div><h1>Riwayat Transaksi Keuangan</h1><div class="sub">Personal Finance Dashboard · Laporan bulanan</div></div><div class="brand">PERSONAL FINANCE<br>MIDTIVE</div></header>
  <section class="meta"><div><strong>Periode</strong>${safe(period)}</div><div><strong>Filter kategori</strong>${safe(categoryLabel)}</div><div><strong>Jumlah transaksi</strong>${report.length} transaksi</div><div><strong>Tanggal cetak</strong>${safe(new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}))}</div></section>
@@ -1865,6 +1881,15 @@ render();
   try{localStorage.setItem(key,theme)}catch(e){}
  });
 })();
+</script>
+
+
+<script id="midtive-pwa-registration">
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA service worker:', err));
+  });
+}
 </script>
 
 </body>
