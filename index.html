@@ -1141,13 +1141,26 @@ body[data-theme="light"] .cloud-status-icon{background:#fce8f1!important;color:#
 </nav>
 
 <section class="app-page active" id="homePage">
- <section class="panel welcome-panel home-welcome" id="homeWelcomePanel">
+
+ 
+<section class="panel welcome-panel home-welcome" id="homeWelcomePanel">
   <div class="welcome-kicker">PERSONAL FINANCE</div>
   <h2 id="homeWelcomeHeading">Selamat datang!</h2>
   <p>Kelola keuangan dengan lebih teratur, pantau arus kas, dan lihat perkembangan saldo dari waktu ke waktu.</p>
   <div class="welcome-footnote"><span class="welcome-dot"></span> Ruang pribadi untuk perjalanan finansialmu</div>
  </section>
  <div id="financeSummary">
+ <div class="month-summary-heading">
+  <h3>Ringkasan Bulanan</h3>
+  <label class="month-picker-wrap" for="summaryMonthPicker">Pilih bulan
+   <input type="month" id="summaryMonthPicker" aria-label="Pilih bulan ringkasan">
+  </label>
+ </div>
+ <section class="cards month-summary-cards" aria-label="Pendapatan dan pengeluaran bulan berjalan">
+  <div class="card"><div class="metric-label">Total Pendapatan Bulanan</div><div class="metric green" id="monthIncomeTotal">Rp0</div></div>
+  <div class="card"><div class="metric-label">Total Pengeluaran Bulanan</div><div class="metric red" id="monthExpenseTotal">Rp0</div></div>
+ </section>
+
  <div class="topline"><div><h2>Ringkasan Keuangan</h2><div class="muted">Pantau kondisi keuangan secara berkala</div></div>
  <div class="filters">
   <button type="button" id="toggleAmountsBtn" class="secondary privacy-toggle" aria-pressed="false" title="Hide">Hide</button>
@@ -1155,10 +1168,14 @@ body[data-theme="light"] .cloud-status-icon{background:#fce8f1!important;color:#
  </div></div>
  <section class="cards">
   <div class="card"><div class="metric-label">Total Saldo Berjalan</div><div class="metric blue" id="balance">Rp0</div></div>
-  <div class="card"><div class="metric-label">Total Pendapatan</div><div class="metric green" id="incomeTotal">Rp0</div></div>
-  <div class="card"><div class="metric-label">Total Pengeluaran</div><div class="metric red" id="expenseTotal">Rp0</div></div>
-  <div class="card"><div class="metric-label">Total Saldo Akhir</div><div class="metric blue" id="endingBalance">Rp0</div></div>
+  <div class="card"><div class="metric-label">Total Pendapatan Tahunan</div><div class="metric green" id="incomeTotal">Rp0</div></div>
+  <div class="card"><div class="metric-label">Total Pengeluaran Tahunan</div><div class="metric red" id="expenseTotal">Rp0</div></div>
+  <div class="card"><div class="metric-label">Pengeluaran Bulan Ini</div><div class="metric red" id="endingBalance">Rp0</div></div>
  </section>
+<div class="accounts-heading">
+  <h3>Saldo Rekening</h3>
+  <p>Menampilkan rekening yang memiliki saldo positif.</p>
+ </div>
  <section class="accounts" id="accountCards"></section>
  </div>
 </section>
@@ -1564,7 +1581,20 @@ function render(){
  document.getElementById('balance').textContent=money(cumulativeBalance);
  document.getElementById('incomeTotal').textContent=money(total.inc);
  document.getElementById('expenseTotal').textContent=money(total.exp);
- document.getElementById('endingBalance').textContent=money(cumulativeBalance);
+ // Pengeluaran bulan kalender saat ini.
+ const nowForExpense=new Date();
+ const currentMonthKey=`${nowForExpense.getFullYear()}-${String(nowForExpense.getMonth()+1).padStart(2,'0')}`;
+ const currentMonthExpense=totals(data.transactions.filter(t=>String(t.date||'').slice(0,7)===currentMonthKey)).exp;
+ document.getElementById('endingBalance').textContent=money(currentMonthExpense);
+
+ // Ringkasan bulanan mengikuti bulan yang dipilih pengguna.
+ const monthPicker=document.getElementById('summaryMonthPicker');
+ const nowForMonth=new Date();
+ if(!monthPicker.value) monthPicker.value=`${nowForMonth.getFullYear()}-${String(nowForMonth.getMonth()+1).padStart(2,'0')}`;
+ const selectedMonthKey=monthPicker.value;
+ const selectedMonthTotals=totals(data.transactions.filter(t=>String(t.date||'').slice(0,7)===selectedMonthKey));
+ document.getElementById('monthIncomeTotal').textContent=money(selectedMonthTotals.inc);
+ document.getElementById('monthExpenseTotal').textContent=money(selectedMonthTotals.exp);
 
  const accounts=document.getElementById('accountCards');
  const bankTotals=data.banks.map(b=>{
@@ -1623,6 +1653,7 @@ window.deleteTransaction=async id=>{if(confirm('Hapus transaksi ini?')){try{if(c
 document.getElementById('cancelEdit').onclick=resetForm;
 document.getElementById('yearFilter').addEventListener('change',e=>{if(e.target.value==='custom'){const v=prompt('Masukkan tahun yang ingin ditampilkan (contoh: 2027):');if(v&&/^\d{4}$/.test(v)&&Number(v)>=1900&&Number(v)<=2200){data.years=[...new Set([...(data.years||[]),Number(v)])];save();refreshYearOptions(v);render();}else refreshYearOptions(String(yearNow));}else render();});
 ['monthFilter','categoryFilter'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+document.getElementById('summaryMonthPicker').addEventListener('change',render);
 
 function printMonthlyTransactionsPdf(){
  const month=document.getElementById('monthFilter').value;
@@ -1684,6 +1715,102 @@ function printMonthlyTransactionsPdf(){
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+
+<style id="current-month-summary-style">
+#financeSummary .month-summary-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 10px}
+#financeSummary .month-summary-heading h3{font-size:15px;margin:0;color:var(--ink)}
+#financeSummary .month-summary-heading span{font-size:12px;color:var(--muted)}
+#financeSummary .month-summary-cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+@media(max-width:600px){
+ #financeSummary .month-summary-cards{grid-template-columns:1fr}
+ #financeSummary .month-summary-heading{align-items:flex-start;flex-direction:column;gap:3px}
+}
+</style>
+
+
+<style id="dashboard-summary-refinement">
+#financeSummary .month-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 10px}
+#financeSummary .month-summary-heading h3{font-size:17px;margin:0;color:var(--ink)}
+#financeSummary .month-summary-heading .month-picker-wrap{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+#financeSummary #summaryMonthPicker{min-width:165px;width:auto;padding:9px 12px}
+#financeSummary .accounts-heading{margin:24px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+#financeSummary .accounts-heading h3{font-size:18px;margin:0;color:var(--ink)}
+#financeSummary .accounts-heading p{font-size:12px;color:var(--muted);margin:4px 0 0}
+#financeSummary .month-summary-cards{margin-bottom:0}
+@media(max-width:600px){
+ #financeSummary .month-summary-heading{align-items:flex-start;flex-direction:column}
+ #financeSummary .month-summary-heading .month-picker-wrap{width:100%;justify-content:space-between}
+ #financeSummary #summaryMonthPicker{flex:1;min-width:0}
+}
+</style>
+
+
+<style id="dashboard-layout-polish">
+/* Samakan hierarki tipografi semua judul dan deskripsi ringkasan */
+#financeSummary > h2,
+#financeSummary .month-summary-heading h3,
+#financeSummary .accounts-heading h3 {
+  font-size: clamp(18px, 1.35vw, 22px);
+  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+#financeSummary > p,
+#financeSummary .accounts-heading p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* Bulan di atas, dengan jarak yang lega */
+#financeSummary .month-summary-heading {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#financeSummary .month-picker-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  width: min(100%, 360px);
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+}
+#financeSummary #summaryMonthPicker {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+#financeSummary .month-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+}
+#financeSummary .month-summary-cards .card {
+  min-height: 112px;
+  padding: 20px 22px;
+}
+#financeSummary .accounts-heading {
+  margin: 8px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#financeSummary .accounts-heading p { margin: 6px 0 0; }
+#financeSummary #accountCards { margin-top: 0; }
+@media(max-width: 650px) {
+  #financeSummary .month-summary-cards { grid-template-columns: 1fr; gap: 12px; }
+  #financeSummary .month-summary-cards .card { min-height: 96px; padding: 17px; }
+  #financeSummary .month-picker-wrap { width: 100%; }
+}
+</style>
 
 </head><body class="pdf-report">
  <div class="actions"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><button onclick="window.close()">Tutup</button></div>
